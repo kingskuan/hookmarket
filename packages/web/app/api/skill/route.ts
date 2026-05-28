@@ -35,6 +35,9 @@ export async function POST(req: NextRequest) {
     if (!input || typeof input !== 'string') {
       return NextResponse.json({ error: 'input required' }, { status: 400 });
     }
+    if (input.length > 1000) {
+      return NextResponse.json({ error: 'input too long (max 1000 chars)' }, { status: 400 });
+    }
 
     const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const msg = await client.messages.create({
@@ -44,6 +47,9 @@ export async function POST(req: NextRequest) {
       messages: [{ role: 'user', content: input }],
     });
 
+    if (!msg.content || msg.content.length === 0) {
+      throw new Error('AI response has no content');
+    }
     const text = msg.content[0].type === 'text' ? msg.content[0].text.trim() : '';
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('No JSON in AI response');

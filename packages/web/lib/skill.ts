@@ -62,6 +62,9 @@ export async function routeIntent(userInput: string): Promise<SkillResponse> {
     messages: [{ role: 'user', content: userInput }],
   });
 
+  if (!msg.content || msg.content.length === 0) {
+    throw new Error('AI response has no content');
+  }
   const text = msg.content[0].type === 'text' ? msg.content[0].text.trim() : '';
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error('No JSON in AI response: ' + text);
